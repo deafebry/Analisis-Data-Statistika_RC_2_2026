@@ -88,17 +88,101 @@ print(uji_2sisi$conf.int)
 dz <- mean(d) / sd(d)
 cat("\nCohen's dz =", round(dz, 3), "\n")
 
-# Uji cadangan nonparametrik: Wilcoxon signed-rank
-uji_wilcox <- wilcox.test(data$UAS, data$UTS, paired = TRUE,
-                          alternative = "greater", exact = FALSE)
-cat("\n=== Uji cadangan: Wilcoxon signed-rank ===\n")
-print(uji_wilcox)
+```
 
-cat("\nKeputusan (alpha = 0,05):",
+```{cat("\nKeputusan (alpha = 0,05):",}
     ifelse(uji_1sisi$p.value < 0.05,
            "Tolak H0 -> rata-rata nilai UAS lebih tinggi daripada UTS",
            "Gagal tolak H0 -> belum cukup bukti UAS lebih tinggi dari UTS"),
     "\n")
+```
+
+```{r}
+library(ggplot2)
+
+# Nilai hasil pengujian
+df <- 124
+t_hitung <- 8.795
+alpha <- 0.05
+t_kritis <- qt(1 - alpha, df)
+
+# Membuat data kurva distribusi t
+x <- seq(-4, 10, length.out = 1000)
+
+kurva <- data.frame(
+  x = x,
+  y = dt(x, df)
+)
+
+# Visualisasi kurva distribusi t
+ggplot(kurva, aes(x = x, y = y)) +
+
+  # Daerah penolakan H0
+  geom_area(
+    data = subset(kurva, x >= t_kritis),
+    fill = "#F4A261",
+    alpha = 0.6
+  ) +
+
+  # Garis kurva distribusi t
+  geom_line(
+    color = "#24577A",
+    linewidth = 1.2
+  ) +
+
+  # Garis t-kritis
+  geom_vline(
+    xintercept = t_kritis,
+    color = "#E76F51",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+
+  # Garis t-hitung
+  geom_vline(
+    xintercept = t_hitung,
+    color = "#C1121F",
+    linewidth = 1.2
+  ) +
+
+  # Label t-kritis
+  annotate(
+    "text",
+    x = t_kritis,
+    y = 0.12,
+    label = paste0("t-kritis = ", round(t_kritis, 3)),
+    color = "#E76F51",
+    hjust = -0.05,
+    size = 3.5
+  ) +
+
+  # Label t-hitung
+  annotate(
+    "text",
+    x = t_hitung,
+    y = 0.025,
+    label = "t-hitung = 8,795",
+    color = "#C1121F",
+    hjust = 1.05,
+    size = 3.5
+  ) +
+
+  labs(
+    title = "Kurva Distribusi t (Uji Satu Arah)",
+    subtitle = "Pengujian Perbedaan Nilai UTS dan UAS",
+    x = "Nilai t",
+    y = "Kepadatan"
+  ) +
+
+  theme_minimal() +
+
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5
+    ),
+    plot.subtitle = element_text(hjust = 0.5)
+  )
 ```
 
 ```{r}
@@ -195,4 +279,14 @@ ggsave("output/2_histogram_selisih.png", p2, width = 8, height = 6, dpi = 300)
 ggsave("output/3_qqplot_selisih.png",    p3, width = 6, height = 6, dpi = 300)
 
 cat("\nSelesai. Semua hasil tersimpan di folder 'output/'.\n")
+```
+
+```{r}
+t.test(
+  data$UAS,
+  data$UTS,
+  paired = TRUE,
+  alternative = "greater",
+  conf.level = 0.95
+)
 ```
