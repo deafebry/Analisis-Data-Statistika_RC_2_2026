@@ -1,4 +1,4 @@
-# ADS_Kelompok2_RC_2026
+# Analisis Data Statistika_RC_2_2026
 Judul : Kita Balas di UAS : Fakta atau Sekadar Harapan?
 
 Sub judul : Analisis Perbedaan Nilai UTS dan UAS Mahasiswa padda Mata Kuliah Analisis Data Statistika
